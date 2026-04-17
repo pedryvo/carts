@@ -9,5 +9,13 @@ RSpec.describe CartsController, type: :routing do
     it 'routes to #create' do
       expect(post: '/cart').to route_to('carts#create')
     end
+
+    it 'routes to #add_item' do
+      expect(post: '/cart/add_item').to route_to('carts#add_item')
+    end
+
+    it 'routes to #remove_item' do
+      expect(delete: '/cart/123').to route_to('carts#remove_item', product_id: '123')
+    end
   end
 end
