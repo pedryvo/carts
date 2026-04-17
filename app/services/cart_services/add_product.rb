@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module CartServices
   class AddProduct
     def self.call(cart:, product_id:, quantity:)
@@ -12,8 +14,14 @@ module CartServices
 
     def call
       product = Product.find_by(id: @product_id)
-      return { success: false, error: I18n.t('services.cart_services.add_product.errors.product_not_found') } unless product
-      return { success: false, error: I18n.t('services.cart_services.add_product.errors.invalid_quantity') } if @quantity <= 0
+      unless product
+        return { success: false,
+                 error: I18n.t('services.cart_services.add_product.errors.product_not_found') }
+      end
+      if @quantity <= 0
+        return { success: false,
+                 error: I18n.t('services.cart_services.add_product.errors.invalid_quantity') }
+      end
 
       cart_item = @cart.cart_items.find_or_initialize_by(product_id: product.id)
 

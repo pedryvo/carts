@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe CartServices::AddProduct do
@@ -11,7 +13,7 @@ RSpec.describe CartServices::AddProduct do
 
         expect(result[:success]).to be_truthy
         expect(result[:cart]).to eq(cart)
-        
+
         expect(cart.cart_items.count).to eq(1)
         expect(cart.cart_items.first.quantity).to eq(2)
         expect(cart.total_price).to eq(20.0)

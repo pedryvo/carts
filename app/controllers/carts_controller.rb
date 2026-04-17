@@ -1,8 +1,9 @@
+# frozen_string_literal: true
+
 class CartsController < ApplicationController
   before_action :set_cart
 
-  def show
-  end
+  def show; end
 
   def create
     @cart ||= Cart.create!(total_price: 0)
@@ -21,7 +22,7 @@ class CartsController < ApplicationController
     end
   end
 
-  alias_method :add_item, :create
+  alias add_item create
 
   def remove_item
     result = CartServices::RemoveProduct.call(

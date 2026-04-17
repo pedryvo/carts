@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe MarkCartAsAbandonedJob, type: :job do
@@ -13,7 +15,7 @@ RSpec.describe MarkCartAsAbandonedJob, type: :job do
 
         expect(active_cart.reload.abandoned?).to be_falsey
         expect(recently_interacted_cart.reload.abandoned?).to be_falsey
-        
+
         expect(old_cart_no_interaction.reload.abandoned?).to be_truthy
         expect(old_interacted_cart.reload.abandoned?).to be_truthy
       end
@@ -25,9 +27,9 @@ RSpec.describe MarkCartAsAbandonedJob, type: :job do
       let!(:active_cart_old) { create(:cart, abandoned: false, updated_at: 8.days.ago) }
 
       it 'removes only carts that have been abandoned for > 7 days' do
-        expect {
+        expect do
           described_class.new.perform
-        }.to change { Cart.count }.by(-1)
+        end.to change { Cart.count }.by(-1)
 
         expect(Cart.exists?(abandoned_cart_recent.id)).to be_truthy
         expect(Cart.exists?(active_cart_old.id)).to be_truthy

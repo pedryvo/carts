@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 if @cart.nil?
   json.id nil
   json.products []
@@ -9,7 +11,7 @@ else
     json.name item.product.name
     json.quantity item.quantity
     json.unit_price item.product.price
-    json.total_price (item.quantity * item.product.price)
+    json.total_price(item.quantity * item.product.price)
   end
   json.total_price @cart.total_price
 end
