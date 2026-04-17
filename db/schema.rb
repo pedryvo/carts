@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_04_17_191506) do
+ActiveRecord::Schema[7.1].define(version: 2026_04_17_223059) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -25,11 +25,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_04_17_191506) do
   end
 
   create_table "carts", force: :cascade do |t|
-    t.decimal "total_price", precision: 17, scale: 2
+    t.decimal "total_price", precision: 17, scale: 2, default: "0.0"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "abandoned"
     t.datetime "last_interaction_at"
+    t.index ["abandoned"], name: "index_carts_on_abandoned"
+    t.index ["last_interaction_at"], name: "index_carts_on_last_interaction_at"
   end
 
   create_table "products", force: :cascade do |t|
