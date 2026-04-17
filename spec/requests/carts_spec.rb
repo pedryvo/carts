@@ -38,4 +38,35 @@ RSpec.describe "/cart", type: :request do
       end
     end
   end
+
+  describe "GET /cart" do
+    let(:product) { create(:product, name: "Test Product", price: 10.0) }
+
+    context "when cart is empty" do
+      it "returns an empty cart" do
+        get '/cart', as: :json
+        expect(response).to have_http_status(:success)
+        json = JSON.parse(response.body)
+        expect(json["id"]).to be_present
+        expect(json["products"]).to be_empty
+        expect(json["total_price"]).to eq("0.0")
+      end
+    end
+
+    context "when cart has items" do
+      it "returns the cart with its items" do
+        # Setup using POST to load the session
+        post '/cart', params: { product_id: product.id, quantity: 2 }, as: :json
+        
+        # Now test GET
+        get '/cart', as: :json
+        expect(response).to have_http_status(:success)
+        json = JSON.parse(response.body)
+        expect(json["products"].size).to eq(1)
+        expect(json["products"].first["id"]).to eq(product.id)
+        expect(json["products"].first["quantity"]).to eq(2)
+        expect(json["total_price"]).to eq("20.0")
+      end
+    end
+  end
 end
