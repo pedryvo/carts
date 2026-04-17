@@ -39,6 +39,22 @@ RSpec.describe "/cart", type: :request do
     end
   end
 
+  describe "POST /cart/add_item" do
+    let(:product) { create(:product, name: "Test Product", price: 10.0) }
+
+    it "adds an item to the cart using the alternative endpoint" do
+      post '/cart/add_item', params: { product_id: product.id, quantity: 1 }, as: :json
+      expect(response).to have_http_status(:ok)
+      json = JSON.parse(response.body)
+      expect(json["products"].size).to eq(1)
+
+      post '/cart/add_item', params: { product_id: product.id, quantity: 2 }, as: :json
+      json = JSON.parse(response.body)
+      expect(json["products"].first["quantity"]).to eq(3)
+      expect(json["total_price"]).to eq("30.0")
+    end
+  end
+
   describe "GET /cart" do
     let(:product) { create(:product, name: "Test Product", price: 10.0) }
 
