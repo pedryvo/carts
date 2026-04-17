@@ -16,19 +16,12 @@ module CartServices
 
       Cart.transaction do
         cart_item.destroy!
-        update_cart_total!
+        @cart.update_total!
       end
 
       { success: true, cart: @cart }
     rescue StandardError => e
       { success: false, error: e.message }
-    end
-
-    private
-
-    def update_cart_total!
-      total = @cart.cart_items.reload.includes(:product).sum { |item| item.quantity * item.product.price }
-      @cart.update!(total_price: total, last_interaction_at: Time.current, abandoned: false)
     end
   end
 end

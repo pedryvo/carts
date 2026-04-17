@@ -11,6 +11,11 @@ class Cart < ApplicationRecord
     !!abandoned
   end
 
+  def update_total!
+    total = cart_items.joins(:product).sum('cart_items.quantity * products.price')
+    update!(total_price: total, last_interaction_at: Time.current, abandoned: false)
+  end
+
   def mark_as_abandoned
     interaction_time = last_interaction_at || created_at
     if interaction_time <= 3.hours.ago
