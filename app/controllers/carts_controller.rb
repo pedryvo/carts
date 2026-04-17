@@ -5,6 +5,9 @@ class CartsController < ApplicationController
   end
 
   def create
+    @cart ||= Cart.create!(total_price: 0)
+    session[:cart_id] = @cart.id
+
     result = CartServices::AddProduct.call(
       cart: @cart,
       product_id: params[:product_id],
@@ -37,9 +40,5 @@ class CartsController < ApplicationController
 
   def set_cart
     @cart = Cart.find_by(id: session[:cart_id])
-    unless @cart
-      @cart = Cart.create!(total_price: 0)
-      session[:cart_id] = @cart.id
-    end
   end
 end
