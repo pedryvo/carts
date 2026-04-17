@@ -1,20 +1,40 @@
 require 'rails_helper'
 
-RSpec.describe "/carts", type: :request do
-  pending "TODO: Escreva os testes de comportamento do controller de carrinho necessários para cobrir a sua implmentação #{__FILE__}"
-  describe "POST /add_items" do
-    let(:cart) { Cart.create }
-    let(:product) { Product.create(name: "Test Product", price: 10.0) }
-    let!(:cart_item) { CartItem.create(cart: cart, product: product, quantity: 1) }
+RSpec.describe "/cart", type: :request do
+  describe "POST /cart" do
+    let(:product) { create(:product, name: "Test Product", price: 10.0) }
 
-    context 'when the product already is in the cart' do
-      subject do
-        post '/cart/add_items', params: { product_id: product.id, quantity: 1 }, as: :json
-        post '/cart/add_items', params: { product_id: product.id, quantity: 1 }, as: :json
+    context "when adding a product to a new session" do
+      it "creates a cart and adds the product" do
+        post '/cart', params: { product_id: product.id, quantity: 2 }, as: :json
+        
+        expect(response).to have_http_status(:ok)
+        json = JSON.parse(response.body)
+        
+        expect(json["id"]).to be_present
+        expect(json["total_price"]).to eq("20.0")
+        expect(json["products"].size).to eq(1)
+        expect(json["products"].first["id"]).to eq(product.id)
+        expect(json["products"].first["quantity"]).to eq(2)
+        expect(json["products"].first["unit_price"]).to eq("10.0")
+        expect(json["products"].first["total_price"]).to eq("20.0")
       end
+    end
 
-      it 'updates the quantity of the existing item in the cart' do
-        expect { subject }.to change { cart_item.reload.quantity }.by(2)
+    context "when the product is already in the cart" do
+      it "updates the quantity of the existing item" do
+        # first request sets session
+        post '/cart', params: { product_id: product.id, quantity: 1 }, as: :json
+        expect(response).to have_http_status(:ok)
+        
+        # second request
+        post '/cart', params: { product_id: product.id, quantity: 2 }, as: :json
+        expect(response).to have_http_status(:ok)
+        
+        json = JSON.parse(response.body)
+        expect(json["total_price"]).to eq("30.0")
+        expect(json["products"].first["quantity"]).to eq(3)
+        expect(json["products"].first["total_price"]).to eq("30.0")
       end
     end
   end
