@@ -12,8 +12,8 @@ module CartServices
 
     def call
       product = Product.find_by(id: @product_id)
-      return { success: false, error: 'Product not found' } unless product
-      return { success: false, error: 'Quantity must be greater than 0' } if @quantity <= 0
+      return { success: false, error: I18n.t('services.cart_services.add_product.errors.product_not_found') } unless product
+      return { success: false, error: I18n.t('services.cart_services.add_product.errors.invalid_quantity') } if @quantity <= 0
 
       cart_item = @cart.cart_items.find_or_initialize_by(product_id: product.id)
 

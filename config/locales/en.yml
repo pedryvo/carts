@@ -28,4 +28,12 @@
 #       enabled: "ON"
 
 en:
-  hello: "Hello world"
+  services:
+    cart_services:
+      add_product:
+        errors:
+          product_not_found: 'Product not found'
+          invalid_quantity: 'Quantity must be greater than 0'
+      remove_product:
+        errors:
+          product_not_found: 'Product not found in the cart'

@@ -12,7 +12,7 @@ module CartServices
     def call
       cart_item = @cart.cart_items.find_by(product_id: @product_id)
       
-      return { success: false, error: 'Product not found in the cart' } unless cart_item
+      return { success: false, error: I18n.t('services.cart_services.remove_product.errors.product_not_found') } unless cart_item
 
       Cart.transaction do
         cart_item.destroy!
