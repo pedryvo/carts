@@ -85,4 +85,56 @@ RSpec.describe "/cart", type: :request do
       end
     end
   end
+
+  describe "DELETE /cart/:product_id" do
+    let(:product1) { create(:product, name: "Test Product 1", price: 10.0) }
+    let(:product2) { create(:product, name: "Test Product 2", price: 20.0) }
+
+    context "when removing an existing product" do
+      it "removes the product and returns updated cart" do
+        post '/cart', params: { product_id: product1.id, quantity: 2 }, as: :json
+        post '/cart', params: { product_id: product2.id, quantity: 1 }, as: :json
+        
+        expect(CartItem.count).to eq(2)
+        
+        delete "/cart/#{product1.id}", as: :json
+        
+        expect(response).to have_http_status(:ok)
+        json = JSON.parse(response.body)
+        
+        expect(json["products"].size).to eq(1)
+        expect(json["products"].first["id"]).to eq(product2.id)
+        expect(json["total_price"]).to eq("20.0")
+        expect(CartItem.count).to eq(1)
+      end
+    end
+
+    context "when removing the last product (cart becomes empty)" do
+      it "removes the product and returns an empty cart" do
+        post '/cart', params: { product_id: product1.id, quantity: 1 }, as: :json
+        
+        delete "/cart/#{product1.id}", as: :json
+        
+        expect(response).to have_http_status(:ok)
+        json = JSON.parse(response.body)
+        
+        expect(json["products"]).to be_empty
+        expect(json["total_price"]).to eq("0.0")
+        expect(CartItem.count).to eq(0)
+      end
+    end
+
+    context "when removing a product that is not in the cart" do
+      it "returns an error" do
+        post '/cart', params: { product_id: product1.id, quantity: 1 }, as: :json
+        
+        delete "/cart/#{product2.id}", as: :json
+        
+        expect(response).to have_http_status(:unprocessable_entity)
+        json = JSON.parse(response.body)
+        
+        expect(json["error"]).to eq("Product not found in the cart")
+      end
+    end
+  end
 end

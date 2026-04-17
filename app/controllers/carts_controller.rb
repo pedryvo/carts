@@ -20,6 +20,19 @@ class CartsController < ApplicationController
 
   alias_method :add_item, :create
 
+  def remove_item
+    result = CartServices::RemoveProduct.call(
+      cart: @cart,
+      product_id: params[:product_id]
+    )
+
+    if result[:success]
+      render :show, status: :ok
+    else
+      render json: { error: result[:error] }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def set_cart
