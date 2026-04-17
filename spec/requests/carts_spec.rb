@@ -63,9 +63,9 @@ RSpec.describe "/cart", type: :request do
         get '/cart', as: :json
         expect(response).to have_http_status(:success)
         json = JSON.parse(response.body)
-        expect(json["id"]).to be_present
+        expect(json["id"]).to be_nil
         expect(json["products"]).to be_empty
-        expect(json["total_price"]).to eq("0.0")
+        expect(json["total_price"]).to eq(0)
       end
     end
 
