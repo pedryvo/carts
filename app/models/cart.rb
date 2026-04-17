@@ -9,7 +9,8 @@ class Cart < ApplicationRecord
   end
 
   def mark_as_abandoned
-    if last_interaction_at.nil? || last_interaction_at <= 3.hours.ago
+    interaction_time = last_interaction_at || created_at
+    if interaction_time <= 3.hours.ago
       update(abandoned: true)
     end
   end

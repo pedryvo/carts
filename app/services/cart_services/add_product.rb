@@ -33,7 +33,7 @@ module CartServices
 
     def update_cart_total!
       total = @cart.cart_items.includes(:product).sum { |item| item.quantity * item.product.price }
-      @cart.update!(total_price: total)
+      @cart.update!(total_price: total, last_interaction_at: Time.current, abandoned: false)
     end
   end
 end
