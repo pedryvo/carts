@@ -3,6 +3,6 @@ class MarkCartAsAbandonedJob
 
   def perform(*args)
     Cart.abandonable.update_all(abandoned: true, updated_at: Time.current)
-    Cart.removable.destroy_all
+    Cart.removable.find_each(&:destroy)
   end
 end
