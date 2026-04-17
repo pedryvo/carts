@@ -214,5 +214,33 @@ Executar os testes:
 bundle exec rspec
 ```
 
+## Executando a app com o Docker Compose
+Dado que você possui o Docker e o Docker Compose instalados:
+
+Construir e iniciar todos os serviços (web, db, redis, sidekiq) em segundo plano:
+```bash
+docker compose up -d
+```
+
+Criar as tabelas e povoar o banco de dados (Criação de Produtos):
+```bash
+docker compose exec web rails db:setup
+```
+
+Acessar o servidor local (A API estará rodando em http://localhost:3000):
+```bash
+curl http://localhost:3000/up
+```
+
+Executar os testes via container isolado de testes:
+```bash
+docker compose run --rm test bundle exec rspec
+```
+
+Parar e remover os containers:
+```bash
+docker compose down
+```
+
 ### Como enviar seu projeto
 Salve seu código em um versionador de código (GitHub, GitLab, Bitbucket) e nos envie o link publico. Se achar necessário, informe no README as instruções para execução ou qualquer outra informação relevante para correção/entendimento da sua solução.
