@@ -16,8 +16,7 @@ module CartServices
       return { success: false, error: 'Quantity must be greater than 0' } if @quantity <= 0
 
       cart_item = @cart.cart_items.find_or_initialize_by(product_id: product.id)
-      
-      # Soma a quantidade se o produto já existia no carrinho
+
       cart_item.quantity = (cart_item.quantity || 0) + @quantity
 
       Cart.transaction do

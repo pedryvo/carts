@@ -18,7 +18,6 @@ class CartsController < ApplicationController
     end
   end
 
-  # add_item functions exactly the same as create - adds a product or increments quantity
   alias_method :add_item, :create
 
   private
